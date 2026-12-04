@@ -52,7 +52,7 @@ class BasDeLaineAssuranceEmprunteurController
             mysqli_stmt_close($stmt);
         } catch (\Throwable $th) {
             var_dump($th);
-            file_put_contents('save_energy_error.txt', $th);
+            file_put_contents('save_bas_de_laine_assurance_emprunteur_error.txt', $th);
             return false;
         }
     }
@@ -76,7 +76,7 @@ class BasDeLaineAssuranceEmprunteurController
             return $ok;
         } catch (\Throwable $th) {
             var_dump($th);
-            file_put_contents('update_energy_error.txt', $th);
+            file_put_contents('update_bas_de_laine_assurance_emprunteur_error.txt', $th);
             return false;
         }
     }
