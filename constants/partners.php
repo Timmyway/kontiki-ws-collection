@@ -36,6 +36,7 @@ $partners = array(
     ),
     "boussole_retraite" => ["boussole-retraite-01"],
     "energies_comparaison" => ["kontiki-86"],
+    "bas_de_laine_assurance_emprunteur" => ["bas-de-laine-02"],
     /*
     "is_email_verify"     => [
         "kontiki-57"
