@@ -64,7 +64,7 @@ class EnergiesController
     public static function update($conn, $lead, $energy_data)
     {
         try {
-            $stmt = mysqli_prepare($conn, "energies SET type_energie=?, montant_approximatif_facture=?, type_fournisseur_actuel=?, statut_logement=?, type_logement=?, surface_approximative_logement=?, nombre_personne_foyer=?, list_projet=? WHERE leads_id=?");
+            $stmt = mysqli_prepare($conn, "UPDATE energies SET type_energie=?, montant_approximatif_facture=?, type_fournisseur_actuel=?, statut_logement=?, type_logement=?, surface_approximative_logement=?, nombre_personne_foyer=?, list_projet=? WHERE leads_id=?");
 
             self::bind($stmt, 'ssssssssi', $energy_data, $lead);
 
