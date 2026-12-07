@@ -95,6 +95,9 @@ class CurrentRequests
         } elseif (in_array($partenaire, $partners["energies_comparaison"])) {
             /* --- for tag = COMPARATEUR D'ENEREGIE --- */
             return $begin_query . ' INNER JOIN energies ON energies.leads_id = leads.id ' . $end_query;
+        } elseif (in_array($partenaire, $partners["bas_de_laine_assurance_emprunteur"])) {
+            /* --- for tag = BAS_DE_LAINE_ASSURANCE_EMPRUNTEUR --- */
+            return $begin_query . ' INNER JOIN bas_de_laine_assurance_emprunteur ON bas_de_laine_assurance_emprunteur.leads_id = leads.id ' . $end_query;
         } else {
             return '';
         }
@@ -160,6 +163,9 @@ class CurrentRequests
         } elseif (in_array($partenaire, $partners["energies_comparaison"])) {
             /* --- for tag = ENERGIES COMPARAISON --- */
             return $begin_query . ' energies.type_energie, energies.montant_approximatif_facture, energies.type_fournisseur_actuel, energies.statut_logement, energies.type_logement, energies.surface_approximative_logement, energies.nombre_personne_foyer, energies.list_projet FROM leads INNER JOIN energies ON energies.leads_id = leads.id ' . $end_query;
+        } elseif (in_array($partenaire, $partners["bas_de_laine_assurance_emprunteur"])) {
+            /* --- for tag = BAS_DE_LAINE_ASSURANCE_EMPRUNTEUR --- */
+            return $begin_query . ' bas_de_laine_assurance_emprunteur.capital_restant, bas_de_laine_assurance_emprunteur.taux_assurance, bas_de_laine_assurance_emprunteur.duree_restante, bas_de_laine_assurance_emprunteur.emprunteurs, bas_de_laine_assurance_emprunteur.utm_source, bas_de_laine_assurance_emprunteur.utm_medium, bas_de_laine_assurance_emprunteur.utm_campaign, bas_de_laine_assurance_emprunteur.utm_content, bas_de_laine_assurance_emprunteur.utm_term, bas_de_laine_assurance_emprunteur.gclid, bas_de_laine_assurance_emprunteur.fbclid FROM leads INNER JOIN bas_de_laine_assurance_emprunteur ON bas_de_laine_assurance_emprunteur.leads_id = leads.id ' . $end_query;
         } else {
             return "";
         }
