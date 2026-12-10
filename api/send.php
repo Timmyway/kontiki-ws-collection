@@ -23,6 +23,7 @@ use App\Services\SendTravauxService;
 use App\Services\SendDefiscService;
 use App\Services\SendFormationService;
 use App\Services\SendSecurityService;
+use App\Services\SendBasDeLaineAssuranceEmprunteurService;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -175,15 +176,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  * then send the payload with the lead classics info to the clients.
                  */
                 $bas_de_laine_assurance_emprunteur = BasDeLaineAssuranceEmprunteurController::makeBasDeLaineAssuranceEmprunteurData($input_data['bas_de_laine_assurance_emprunteur']);
-                // $lead_properties = new SendBasDeLaineAssuranceEmprunteurService($lead, $bas_de_laine_assurance_emprunteur, $clientID, TimeProvider::getTime());
-                // $send_response   = $lead_properties->send();
-                $send_response = [
-                    "status" => "success",
-                    "api_response" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
-                    "description" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
-                    "id_part" => 14,
-                    "ws_statut" => "OK",
-                ];
+                $lead_properties = new SendBasDeLaineAssuranceEmprunteurService($lead, $bas_de_laine_assurance_emprunteur, $clientID, TimeProvider::getTime());
+                $send_response   = $lead_properties->send();
+                
+                // $send_response = [
+                //     "status" => "success",
+                //     "api_response" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
+                //     "description" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
+                //     "id_part" => 14,
+                //     "ws_statut" => "OK",
+                // ];
             }
 
             /**

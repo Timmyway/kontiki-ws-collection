@@ -22,10 +22,10 @@ class ApiModel
      * @param mixed $date_of_insert
      */
     public function __construct(
-        array $lead = null, 
-        array $tags_data = null,
-        string $client_id = null, 
-        string $date_of_insert = null
+        ?array $lead = null, 
+        ?array $tags_data = null,
+        ?string $client_id = null, 
+        ?string $date_of_insert = null
     ){
         $lead = $lead ?? [];
         $lead['receive_date'] = $lead['receive_date'] ?? $date_of_insert;
