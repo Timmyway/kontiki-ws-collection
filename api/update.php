@@ -13,6 +13,7 @@ use App\Controllers\SecurityController;
 use App\Controllers\TravauxController;
 use App\Controllers\JeConduisController;
 use App\Controllers\BoussoleRetraiteController;
+use App\Controllers\BasDeLaineAssuranceEmprunteurController;
 use App\Providers\CityProvider;
 
 
@@ -149,6 +150,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif (in_array($login_data['partname'], $partners["boussole_retraite"])) {  
                     $boussole_retraite = BoussoleRetraiteController::makeBoussoleRetraiteData($input_data['bas_de_laine']);
                     $success_update_tags = BoussoleRetraiteController::update($conn, $lead, $boussole_retraite);
+                } elseif (in_array($login_data['partname'], $partners["bas_de_laine_assurance_emprunteur"])) {  
+                    $bas_de_laine_assurance_emprunteur = BasDeLaineAssuranceEmprunteurController::makeBasDeLaineAssuranceEmprunteurData($input_data['bas_de_laine_assurance_emprunteur']);
+                    $success_update_tags = BasDeLaineAssuranceEmprunteurController::update($conn, $lead, $bas_de_laine_assurance_emprunteur);
                 }
 
                 if (! $success_update_tags) {
