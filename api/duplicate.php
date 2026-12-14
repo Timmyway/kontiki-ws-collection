@@ -19,11 +19,11 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         echo json_encode(array("error" => "Lead not found"));
         exit();
     }
-    var_dump("-------------------------------------------");
-    var_dump($classic_info);
-    var_dump("-------------------------------------------");
-    var_dump($specific_info);
-    var_dump("-------------------------------------------");
+    $new_element_id = AdditionalProcess::duplicate_classic_lead($classic_info, $conn);
+    AdditionalProcess::duplicate_specific_lead($specific_info, $new_element_id, $login_data['partname'], $conn);
+    var_dump("---------------------------------------");
+    var_dump($new_element_id);
+    var_dump("---------------------------------------");
 }
 else if($_SERVER["REQUEST_METHOD"] == "OPTIONS"){
     http_response_code(200);
