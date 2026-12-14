@@ -46,6 +46,17 @@ class SendBasDeLaineAssuranceEmprunteurService extends \App\Services\ApiService
     }
 
     /**
+     * @param string $value (the value to parse)
+     * @return float (the parsed value)
+     */
+    private function parse_float($value)
+    {
+        $res = str_replace(' ', '', $value);
+        $res = str_replace(',', '.', $res);
+        return (float) $res;
+    }
+
+    /**
      * For Adkomo client.
      * @return array
      */
@@ -58,7 +69,90 @@ class SendBasDeLaineAssuranceEmprunteurService extends \App\Services\ApiService
         $logfile = "adkomo";
 
         try {
-            $data = [];
+            // Build "peopleToInsureModelId"
+            $emprunteurs = $specifics['emprunteurs'] == "Seul(e)" ? 3559 : ($specifics['emprunteurs'] == "À deux" ? 6596 : "");
+
+            // Build "interestRateLoan1ModelId"
+            $taux_assurance = "";
+            $taux = $this->parse_float($specifics['taux_assurance']);
+            if($taux < 1){
+                $taux_assurance = 6917;
+            }
+            else if($taux >= 1 && $taux <= 1.5){
+                $taux_assurance = 6918;
+            }
+            else if($taux >= 1.5 && $taux <= 2){
+                $taux_assurance = 6919;
+            }
+            else if($taux >= 2 && $taux <= 2.5){
+                $taux_assurance = 6920;
+            }
+            else if($taux >= 2.5 && $taux <= 3){
+                $taux_assurance = 6921;
+            }
+            else if($taux >= 3 && $taux <= 3.5){
+                $taux_assurance = 7105;
+            }
+            else if($taux >= 3.5 && $taux <= 4){
+                $taux_assurance = 7106;
+            }
+            else if($taux > 4){
+                $taux_assurance = 7107;
+            }
+
+            // Build "remainingCapitalLoanModelId"
+            $capital_restant = "";
+            $capital = $this->parse_float($specifics['capital_restant']);
+            if($capital < 60000){
+                $capital_restant = 6912;
+            }
+            else if($capital >= 60000 && $capital <= 80000){
+                $capital_restant = 6913;
+            }
+            else if($capital >= 80000 && $capital <= 100000){
+                $capital_restant = 6927;
+            }
+            else if($capital >= 100000 && $capital <= 120000){
+                $capital_restant = 6914;
+            }
+            else if($capital >= 120000 && $capital <= 160000){
+                $capital_restant = 6915;
+            }
+            else if($capital >= 160000 && $capital <= 200000){
+                $capital_restant = 6916;
+            }
+            else if($capital >= 200000 && $capital <= 240000){
+                $capital_restant = 7103;
+            }
+            else if($capital > 240000){
+                $capital_restant = 7104;
+            }
+        
+            // Final Payload
+            $data = [
+                "deliveryId" => "",
+                "authKey" => "",
+
+                // "loanType1ModelId" => "",
+                // "loanAmount1ModelId" => "",
+                // "totalDurationLoan1ModelId" => "",
+                "lastName" => $classics['lastname'] ?? "",
+                "firstName" => $classics['firstname'] ?? "",
+                "birthDate" => $classics['birthdate'] ?? "",
+                // "assetToInsureModelId" => "",
+                // "jobModelId" => "",
+                "postalCode" => $classics['zipcode'] ?? "",
+                "city" => $classics['city'] ?? "",
+                "email" => $classics['email'] ?? "",
+                // "loanNumberModelId" => "",
+                "peopleToInsureModelId" => $emprunteurs,
+                // "bankNameModelId" => "",
+                // "smokerModelId" => "",
+                "phoneNumberMobile" => $classics['phone'] ?? "",
+                "interestRateLoan1ModelId" => $taux_assurance,
+                // "projectDescription" => "",
+                "remainingCapitalLoanModelId" => $capital_restant,
+            ];
 
             parent::logger('../logs/bas_de_laine/assurance_emprunteur/' . $logfile . '_before.json', $data);
 
