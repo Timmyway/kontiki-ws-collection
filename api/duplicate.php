@@ -11,19 +11,28 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     } else {
         $input_data = $_POST;
     }
-    $login_data = LoginController::makeLoginData($input_data);
-    $classic_info = AdditionalProcess::get_all_classic_info($input_data['id'], $conn);
-    $specific_info = AdditionalProcess::get_all_specific_info($input_data['id'], $login_data['partname'], $conn);
-    if(!$classic_info || !$specific_info){
-        http_response_code(404);
-        echo json_encode(array("error" => "Lead not found"));
+    try{
+        $login_data = LoginController::makeLoginData($input_data);
+        $classic_info = AdditionalProcess::get_all_classic_info($input_data['id'], $conn);
+        $specific_info = AdditionalProcess::get_all_specific_info($input_data['id'], $login_data['partname'], $conn);
+        if(!$classic_info || !$specific_info){
+            http_response_code(404);
+            echo json_encode(array("error" => "Lead not found"));
+            exit();
+        }
+        $new_element_id = AdditionalProcess::duplicate_classic_lead($classic_info, $conn);
+        AdditionalProcess::duplicate_specific_lead($specific_info, $new_element_id, $login_data['partname'], $conn);
+        http_response_code(201);
+        echo json_encode([
+            "status" => "success",
+            "success" => "Lead duplicated successfully",
+            "new_element_id" => $new_element_id
+        ]);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(array("error" => "Internal Server Error", "message" => $e->getMessage()));
         exit();
     }
-    $new_element_id = AdditionalProcess::duplicate_classic_lead($classic_info, $conn);
-    AdditionalProcess::duplicate_specific_lead($specific_info, $new_element_id, $login_data['partname'], $conn);
-    var_dump("---------------------------------------");
-    var_dump($new_element_id);
-    var_dump("---------------------------------------");
 }
 else if($_SERVER["REQUEST_METHOD"] == "OPTIONS"){
     http_response_code(200);
