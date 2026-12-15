@@ -20,7 +20,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             echo json_encode(array("error" => "Lead not found"));
             exit();
         }
-        $new_element_id = AdditionalProcess::duplicate_classic_lead($classic_info, $conn);
+        $new_element_id = AdditionalProcess::duplicate_classic_lead($classic_info, $conn, $input_data["category"]);
         AdditionalProcess::duplicate_specific_lead($specific_info, $new_element_id, $login_data['partname'], $conn);
         http_response_code(201);
         echo json_encode([

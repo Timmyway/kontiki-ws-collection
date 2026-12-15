@@ -33,12 +33,18 @@ class AdditionalProcess
      * Duplicate the classic informations of a lead
      * @param array $classic_info
      * @param object $connexion
+     * @param object $lead_category
      * @return int ID of the new lead
      */
-    public static function duplicate_classic_lead(array $classic_info, $connexion): int
+    public static function duplicate_classic_lead(array $classic_info, $connexion, $lead_category): int
     {
         $query = AdditionalProcessRequests::duplicate_classic_lead();
         $stmt = $connexion->prepare($query);
+
+        if($lead_category == "validated"){
+            $classic_info["call_status"] = "NOT CALLED"; // All validated leads have a 'call_status' value of 'CALLED'
+            $classic_info["user_sender"] = NULL; // Considered as new lead (No sender)
+        }
 
         $values = array_map(
             fn (string $column) => $classic_info[$column],
