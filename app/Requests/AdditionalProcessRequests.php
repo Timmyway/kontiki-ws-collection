@@ -75,7 +75,7 @@ class AdditionalProcessRequests
      */
     public static function duplicate_classic_lead(): string
     {
-        $columns = implode(', ', self::CLASSIC_COLUMNS);
+        $columns = implode(', ', array_map(fn($column) => "`$column`", self::CLASSIC_COLUMNS));
         $placeholders = implode(', ', array_fill(0, count(self::CLASSIC_COLUMNS), '?'));
 
         return "INSERT INTO leads ($columns) VALUES ($placeholders)";
@@ -96,7 +96,7 @@ class AdditionalProcessRequests
         } elseif (in_array($partenaire, $partners["defisc"])) {
             /* --- for tag = DEFISCALISATION --- */
             return [
-                'imposition', 'matrimonialSituation', 'status_leads', 'age', 'affiliateid', 'acceptCGU', 'call_status', 'call_description', 'unreachable_number', 'user-agent', 'referer', 'ip', 'prelevement_impot', 'status_logement', 'birthdate_year', 'economie_a_placer', 'impotsAnnuels', 'leads_id', 'leads_fournisseurs_tags_id', 'leads_id'
+                'imposition', 'matrimonialSituation', 'status_leads', 'age', 'affiliateid', 'acceptCGU', 'call_status', 'call_description', 'unreachable_number', 'user-agent', 'referer', 'ip', 'prelevement_impot', 'status_logement', 'birthdate_year', 'economie_a_placer', 'impotsAnnuels', 'leads_fournisseurs_id', 'leads_fournisseurs_tags_id', 'leads_id'
             ];
         } elseif (in_array($partenaire, $partners["insurances"])) {
             /* --- for tag = INSURANCES --- */
@@ -154,12 +154,13 @@ class AdditionalProcessRequests
     }
     /**
      * Provide SQL query for getting the specific informations about a lead by its ID
+     * @param string $partenaire
      * @return string
      */
     public static function duplicate_specific_lead($partenaire): string
     {
         $SPECIFIC_COLUMNS = self::get_specific_columns($partenaire);
-        $columns = implode(', ', $SPECIFIC_COLUMNS);
+        $columns = implode(', ', array_map(fn($column) => "`$column`", $SPECIFIC_COLUMNS));
         $placeholders = implode(', ', array_fill(0, count($SPECIFIC_COLUMNS), '?'));
 
         global $partners;
