@@ -10,7 +10,7 @@ class AdditionalProcess
      * @param object $connexion
      * @return array
      */
-    public static function get_all_classic_info($id, $connexion): array | null
+    public static function get_all_classic_info($id, $connexion): ?array
     {
         $query = AdditionalProcessRequests::get_all_classic_info($id);
         $result = $connexion->query($query);
@@ -23,7 +23,7 @@ class AdditionalProcess
      * @param object $connexion
      * @return array
      */
-    public static function get_all_specific_info($id, $partenaire, $connexion): array | null
+    public static function get_all_specific_info($id, $partenaire, $connexion): ?array
     {
         $query = AdditionalProcessRequests::get_all_specific_info($id, $partenaire);
         $result = $connexion->query($query);
