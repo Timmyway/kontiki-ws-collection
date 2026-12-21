@@ -250,7 +250,109 @@ class PanneauServices extends \App\Services\ApiService
             return parent::common_spreadsheets_responses("Lead Creative", false);
         }
     }
-    public static function confluentDigital($travauxModel) {
+    // public static function confluentDigital($travauxModel) {
+    //     $classics  = $travauxModel->getClassics();
+    //     $specifics = $travauxModel->getSpecifics();
+       
+    //     $url = "https://service.comparer-changer.com/__ws/send_lead.php";
+    //     //$url = "https://service.comparer-changer.com/__ws/send_lead_test.php";
+    //     $logfile = "confluent_digital";
+    //     $civModelId = [
+    //         'mr' => "homme",
+    //         'mme' => "femme"
+    //     ];
+
+    //     $ownerTypeModelId = [
+    //         'Proprietaire' => "owner",
+    //         'Locataire' => "tenant"
+    //     ];
+
+    //     $assetTypeModelId = [
+    //         'Appartement' => "apartment",
+    //         'Maison' => "home"
+    //     ];
+
+    //     $heaterType = [
+    //         "gaz" => "Gaz",
+    //         "fioul" => "Fioul",
+    //         "fuel" => "Fioul",
+    //         "electricite" => "Electrique",
+    //         "bois" => "Bois",
+    //         "autre" => "Autre"
+    //     ];
+	// 	$birthdate = $classics['birthdate'] ?? null;
+
+        
+    //     // $birthdateFormatted = self::formatBirthdate($birthdate);
+    //     $campaign = "CONFLUENT DIGITAL PV";
+        
+    //     try {
+    //         $data = array(
+    //             'url_source' => $classics['referer'],
+    //             'interest_area_id' => 10,
+    //             'token' => '92112cd7c474af2797b92435e6b9847735e2daaa',
+    //             'ip'     => $classics['ip'],
+    //             'gender' => $civModelId[$classics['civility']],
+    //             'firstname' => $classics['firstname'],
+    //             'name' => $classics['lastname'],
+    //             'address' => $classics['address'],
+    //             'zipcode' =>  $classics['zipcode'],
+    //             'city' =>  $classics['city'],
+    //             'email' => $classics['email'],
+    //             'phone' => $classics['phone'],
+	// 			// 'birthday'                => $birthdateFormatted,
+    //             'birthday' => self::formatBirthdate($classics['birthdate'] ?? null),
+    //             'home_situation' => $ownerTypeModelId[$classics['situation']],
+    //             'home_type' => $assetTypeModelId[$specifics['type_logement']],
+    //             "optin_cgu" => 1,
+    //             "optin_partners" => 1,
+    //             'electricity_bill_amount' => '100-150',
+    //             'heater_type' => $heaterType[$specifics['type_chauffage']],
+    //             'ua'        => $classics['userAgent']
+    //         );
+
+    //         parent::logger('../logs/travaux/' . $logfile . '_before.json', $data);
+    //         $curl_response = CurlProvider::post_requests($url, [], $data);
+            
+    //         $responses = json_decode($curl_response[0], true);
+    //         var_dump($responses);
+    //         parent::logger('../logs/travaux/' . $logfile . '_after.json', $responses);
+          
+    //         if($responses['status'] === "recorded" || $responses['status'] === "Lead correct") {
+    //             return [
+    //                 "status"       => "success",
+    //                 "api_response" => $curl_response,
+    //                 "id_part"      => $responses['infos'],
+    //                 "ws_statut"    => "ok",
+    //                 "description"  => "lead has been send successfully to $campaign"
+    //             ];
+    //         } else {
+    //             return [
+    //                 "status"       => "error",
+    //                 "api_response" => $curl_response,
+    //                 "id_part"      => "",
+    //                 "ws_statut"    => "error",
+    //                 "description"  => $responses['infos'] ?? "error sending leads to $campaign: "
+    //             ];
+    //         }
+    //     } catch (\Exception $e) {
+    //         return parent::common_internal_server_error();
+    //     }
+    // }
+	// private static function formatBirthdate($birthdate)
+    // {
+    //     if (empty($birthdate)) {
+    //         return null;
+    //     }
+
+    //     try {
+    //         $date = new \DateTime($birthdate);
+    //         return $date->format('Y-m-d');
+    //     } catch (\Exception $e) {
+    //         return null;
+    //     }
+    // }
+     public static function confluentDigital($travauxModel) {
         $classics  = $travauxModel->getClassics();
         $specifics = $travauxModel->getSpecifics();
        
@@ -280,10 +382,7 @@ class PanneauServices extends \App\Services\ApiService
             "bois" => "Bois",
             "autre" => "Autre"
         ];
-		$birthdate = $classics['birthdate'] ?? null;
 
-        
-        $birthdateFormatted = self::formatBirthdate($birthdate);
         $campaign = "CONFLUENT DIGITAL PV";
         
         try {
@@ -300,7 +399,7 @@ class PanneauServices extends \App\Services\ApiService
                 'city' =>  $classics['city'],
                 'email' => $classics['email'],
                 'phone' => $classics['phone'],
-				'birthday'                => $birthdateFormatted,
+                'birthday' => self::formatBirthdate($classics['birthdate'] ?? null),
                 'home_situation' => $ownerTypeModelId[$classics['situation']],
                 'home_type' => $assetTypeModelId[$specifics['type_logement']],
                 "optin_cgu" => 1,
@@ -311,13 +410,17 @@ class PanneauServices extends \App\Services\ApiService
             );
 
             parent::logger('../logs/travaux/' . $logfile . '_before.json', $data);
+            $sentAt = date('d/m/Y H:i');
             $curl_response = CurlProvider::post_requests($url, [], $data);
             
             $responses = json_decode($curl_response[0], true);
-            var_dump($responses);
-            parent::logger('../logs/travaux/' . $logfile . '_after.json', $responses);
-          
-            if($responses['status'] === "recorded" || $responses['status'] === "Lead correct") {
+            // parent::logger('../logs/travaux/' . $logfile . '_after.json', $responses);
+            parent::logger('../logs/travaux/' . $logfile . '_dates.json', [
+                'sent_at' => $sentAt,
+                'status'  => $responses['status'] ?? null,
+                'lead_id' => $responses['infos'] ?? null,
+            ]);
+            if($responses['status'] === "recorded" || $responses['status'] === "Lead correct" || $responses['status'] === "paid") {
                 return [
                     "status"       => "success",
                     "api_response" => $curl_response,
@@ -338,17 +441,20 @@ class PanneauServices extends \App\Services\ApiService
             return parent::common_internal_server_error();
         }
     }
-	private static function formatBirthdate($birthdate)
+    private static function formatBirthdate($birthdate)
     {
-        if (empty($birthdate)) {
-            return null;
+        $default = '1967-01-01';
+
+        if (empty($birthdate) || str_starts_with($birthdate, '0000')) {
+            return $default;
         }
 
         try {
-            $date = new \DateTime($birthdate);
+            // jj/mm/aaaa -> jj-mm-aaaa, sinon PHP le lit comme mm/jj/aaaa
+            $date = new \DateTime(str_replace('/', '-', $birthdate));
             return $date->format('Y-m-d');
         } catch (\Exception $e) {
-            return null;
+            return $default;
         }
     }
     public static function TedJordanSrl($travauxModel) {

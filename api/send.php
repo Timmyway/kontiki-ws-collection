@@ -14,6 +14,7 @@ use App\Controllers\RachatCreditController;
 use App\Controllers\SecurityController;
 use App\Controllers\StatisticsController;
 use App\Controllers\TravauxController;
+use App\Controllers\BasDeLaineAssuranceEmprunteurController;
 use App\Providers\CityProvider;
 use App\Providers\TimeProvider;
 use App\Services\SendAssuranceAutoService;
@@ -22,6 +23,7 @@ use App\Services\SendTravauxService;
 use App\Services\SendDefiscService;
 use App\Services\SendFormationService;
 use App\Services\SendSecurityService;
+use App\Services\SendBasDeLaineAssuranceEmprunteurService;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -168,6 +170,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $assurance_data   = AssuranceSanteController::makeData($input_data['insurances']);
                 $lead_properties = new SendAssuranceService($lead, $assurance_data, $clientID, TimeProvider::getTime());
                 $send_response   = $lead_properties->send();
+            } elseif (in_array($login_data['partname'], $partners["bas_de_laine_assurance_emprunteur"])) {
+                /**
+                 * create lead finances DATA payload
+                 * then send the payload with the lead classics info to the clients.
+                 */
+                $bas_de_laine_assurance_emprunteur = BasDeLaineAssuranceEmprunteurController::makeBasDeLaineAssuranceEmprunteurData($input_data['bas_de_laine_assurance_emprunteur']);
+                $lead_properties = new SendBasDeLaineAssuranceEmprunteurService($lead, $bas_de_laine_assurance_emprunteur, $clientID, TimeProvider::getTime());
+                $send_response   = $lead_properties->send();
+                
+                // $send_response = [
+                //     "status" => "success",
+                //     "api_response" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
+                //     "description" => "Lead sent successfully to bas_de_laine_assurance_emprunte",
+                //     "id_part" => 14,
+                //     "ws_statut" => "OK",
+                // ];
             }
 
             /**

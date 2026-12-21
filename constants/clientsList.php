@@ -170,4 +170,8 @@ $clients = [
 
     "clim#1"        => "CONFLUENT DIGITAL",
 
+    /**
+     * Bas de Laine Assurance Emprunteur
+     */
+    "bas_de_laine_assurance_emprunteur#1" => "Adkomo",
 ];
