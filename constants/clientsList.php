@@ -47,6 +47,7 @@ $clients = [
     "energy#1"     => "Lead Creative",
     "energy#2"     => "EURO CRM",
     "energy#3"     => "Flexylead",
+    
 
 
     /**
@@ -169,4 +170,8 @@ $clients = [
 
     "clim#1"        => "CONFLUENT DIGITAL",
 
+    /**
+     * Bas de Laine Assurance Emprunteur
+     */
+    "bas_de_laine_assurance_emprunteur#1" => "Adkomo",
 ];

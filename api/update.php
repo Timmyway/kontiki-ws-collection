@@ -12,6 +12,8 @@ use App\Controllers\RachatCreditController;
 use App\Controllers\SecurityController;
 use App\Controllers\TravauxController;
 use App\Controllers\JeConduisController;
+use App\Controllers\BoussoleRetraiteController;
+use App\Controllers\BasDeLaineAssuranceEmprunteurController;
 use App\Providers\CityProvider;
 
 
@@ -145,21 +147,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif (in_array($login_data['partname'], $partners["jeconduis"])) {  
                     $jeconduis_data = JeConduisController::makeJeConduisData($input_data['jeconduis']);
                     $success_update_tags = JeConduisController::update($conn, $lead, $jeconduis_data);
-                    /**
-                     * leads tag assurance updated.
-                     */
+                } elseif (in_array($login_data['partname'], $partners["boussole_retraite"])) {  
+                    $boussole_retraite = BoussoleRetraiteController::makeBoussoleRetraiteData($input_data['bas_de_laine']);
+                    $success_update_tags = BoussoleRetraiteController::update($conn, $lead, $boussole_retraite);
+                } elseif (in_array($login_data['partname'], $partners["bas_de_laine_assurance_emprunteur"])) {  
+                    $bas_de_laine_assurance_emprunteur = BasDeLaineAssuranceEmprunteurController::makeBasDeLaineAssuranceEmprunteurData($input_data['bas_de_laine_assurance_emprunteur']);
+                    $success_update_tags = BasDeLaineAssuranceEmprunteurController::update($conn, $lead, $bas_de_laine_assurance_emprunteur);
                 }
 
-
                 if (! $success_update_tags) {
-
                     // close database connexion
                     mysqli_close($conn);
 
                     // return response
                     $response = array(
                         "status"  => "error",
-                        "message" => "Error when updating table travaux data.. "
+                        "message" => "Error when updating table data.. "
                     );
 
                     header("HTTP/1.1 406 Not Acceptable");

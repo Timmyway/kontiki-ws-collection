@@ -12,6 +12,9 @@ use App\Controllers\RachatCreditController;
 use App\Controllers\SecurityController;
 use App\Controllers\TravauxController;
 use App\Controllers\JeConduisController;
+use App\Controllers\BoussoleRetraiteController;
+use App\Controllers\EnergiesController;
+use App\Controllers\BasDeLaineAssuranceEmprunteurController;
 
 use App\Providers\CityProvider;
 use App\Providers\DeliveryDestinationProvider;
@@ -85,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "email"        => $input_data['email'],
             "birthdate" => isset($input_data['birthdate']) && !empty($input_data['birthdate']) ? date("Y-m-d", strtotime($input_data['birthdate'])) : null,
             "mobile"       => substr(preg_replace('/[^\d]/', '', $input_data['phone']), 0, 2) == "33" ? '0' . substr(preg_replace('/[^\d]/', '', $input_data['phone']), 2) : preg_replace('/[^\d]/', '', $input_data['phone']),
-            "civility"     => $gender[$input_data['civility']],
+            "civility"     => isset($input_data['civility']) && array_key_exists($input_data['civility'], $gender) ? $gender[$input_data['civility']] : "",
             "lastname"     => $input_data['lastname'],
             "firstname"    => $input_data['firstname'],
             "adresse1"     => $input_data['address'] ?? "",
@@ -243,6 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["defisc"])) {
                 /**
                  * create lead defiscalisation DATA payload
@@ -266,6 +270,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["insurances"])) {
                 /**
                  * create lead assurance DATA payload
@@ -289,6 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["securities"])) {
                 /**
                  * create lead security DATA payload
@@ -312,6 +318,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["formations"])) {
                 /**
                  * create lead formation DATA payload
@@ -335,6 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["finances"])) {
                 /**
                  * create lead rachat de credits DATA payload
@@ -358,6 +366,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["assurance_auto"])) {
                 /**
                  * create lead assurance_auto DATA payload
@@ -381,6 +390,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["assurance"])) {
                 /**
                  * create lead assurance_sante DATA payload
@@ -407,16 +417,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn
                     );
                 }
+                $send_validation_email = true;
             } elseif (in_array($login_data['partname'], $partners["jeconduis"])) {
                 /**
                  * create lead jeconduis DATA payload
-                 * then save the payload to the "assurance_sante" table of the DB.
+                 * then save the payload to the "jeconduis" table of the DB.
                  */
                 
                 $jeuconduis = JeConduisController::makeJeConduisData($input_data);
                 
                 JeConduisController::save($conn, $lead, $jeuconduis);
-                // No delivery for this module. 
+                // No delivery for this module and no email validation.
+                $send_validation_email = false;
+            } elseif (in_array($login_data['partname'], $partners["boussole_retraite"])) {
+                /**
+                 * create lead boussole retraite DATA payload
+                 * then save the payload to the "boussole_retraite" table of the DB.
+                 */
+                
+                $boussole_retraite = BoussoleRetraiteController::makeBoussoleRetraiteData($input_data);
+                
+                BoussoleRetraiteController::save($conn, $lead, $boussole_retraite);
+                // No delivery for this module and no email validation.
+                $send_validation_email = false;
+            } elseif (in_array($login_data['partname'], $partners["energies_comparaison"])) {
+                /**
+                 * create lead boussole retraite DATA payload
+                 * then save the payload to the "boussole_retraite" table of the DB.
+                 */
+                
+                $energies_data = EnergiesController::MakeEnergiesData($input_data);
+                
+                EnergiesController::save($conn, $lead, $energies_data);
+                // if delivery mode is SET, deliver lead directly
+                if (! empty($deliverable)) {
+                    /**
+                     * Dispatch direct delivery to their clients
+                     */
+                    DeliveryDestinationProvider::dispacth(
+                        $deliverable,
+                        $lead,
+                        $data,
+                        TimeProvider::getTime(),
+                        $login_data['partname'],
+                        $clients,
+                        $conn
+                    );
+                }
+                $send_validation_email = true;
+            } elseif (in_array($login_data['partname'], $partners["bas_de_laine_assurance_emprunteur"])) {
+                /**
+                 * create lead boussole retraite DATA payload
+                 * then save the payload to the "boussole_retraite" table of the DB.
+                 */
+                
+                $assurance_emprunteur_data = BasDeLaineAssuranceEmprunteurController::MakeBasDeLaineAssuranceEmprunteurData($input_data);
+                
+                BasDeLaineAssuranceEmprunteurController::save($conn, $lead, $assurance_emprunteur_data);
+                // if delivery mode is SET, deliver lead directly
+                if (! empty($deliverable)) {
+                    /**
+                     * Dispatch direct delivery to their clients
+                     */
+                    DeliveryDestinationProvider::dispacth(
+                        $deliverable,
+                        $lead,
+                        $data,
+                        TimeProvider::getTime(),
+                        $login_data['partname'],
+                        $clients,
+                        $conn
+                    );
+                }
+                $send_validation_email = true;
             }
 
             if ($last_insert_id) {
@@ -452,7 +525,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /**
                  * ✅ Envoi email (non bloquant)
                  */
-                if (! empty($emailPayload['email'])) {
+                if (! empty($emailPayload['email']) && $send_validation_email) {
 
                     $chEmail = curl_init("https://budgetdevis.com/accueil/api/lead-confirmation");
                     //$chEmail = curl_init("http://budgetdevis.local/api/lead-confirmation");

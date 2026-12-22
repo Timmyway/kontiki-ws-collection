@@ -33,7 +33,10 @@ $partners = array(
         "kontiki-75" => "19",
         "kontiki-19" => "22",
 		"kontiki-82"=> "32",
-    )
+    ),
+    "boussole_retraite" => ["boussole-retraite-01"],
+    "energies_comparaison" => ["kontiki-86"],
+    "bas_de_laine_assurance_emprunteur" => ["bas-de-laine-02"],
     /*
     "is_email_verify"     => [
         "kontiki-57"
